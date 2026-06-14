@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Q6GDFXbql9u-xkKQjGek8"
+uri = "file://utawala-hardware-pos.tar.gz"
+type = "unspecified"
+title = "Utawala Hardware POS — Cloudflare Pages dist"
