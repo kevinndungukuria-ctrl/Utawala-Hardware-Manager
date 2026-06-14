@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Utawala Hardware POS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Inventory management
+  - name: transactions
+    description: Sales and checkout
+  - name: dashboard
+    description: Analytics and summaries
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,239 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name or SKU
+        - name: category
+          in: query
+          schema:
+            type: string
+          description: Filter by category
+        - name: stockStatus
+          in: query
+          schema:
+            type: string
+            enum: [in_stock, low_stock, out_of_stock]
+          description: Filter by stock status
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/low-stock:
+    get:
+      operationId: listLowStockProducts
+      tags: [products]
+      summary: List low stock products
+      responses:
+        "200":
+          description: Products at or below minimum stock threshold
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List all transactions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+          description: Max number of results
+        - name: offset
+          in: query
+          schema:
+            type: integer
+          description: Offset for pagination
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction (checkout)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          description: Bad request (e.g. insufficient stock)
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get transaction details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction with line items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionDetail"
+        "404":
+          description: Not found
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/sales-trend:
+    get:
+      operationId: getSalesTrend
+      tags: [dashboard]
+      summary: Get daily sales trend (last 30 days)
+      responses:
+        "200":
+          description: Array of daily sales data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesTrendPoint"
+
+  /dashboard/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [dashboard]
+      summary: Get top selling products
+      responses:
+        "200":
+          description: Top selling products by revenue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProduct"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +274,222 @@ components:
       required:
         - status
 
+    Product:
+      type: object
+      required: [id, sku, name, category, costPrice, sellingPrice, stockQuantity, minStockThreshold, unit, stockStatus, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        costPrice:
+          type: number
+        sellingPrice:
+          type: number
+        stockQuantity:
+          type: integer
+        minStockThreshold:
+          type: integer
+        unit:
+          type: string
+        stockStatus:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [sku, name, category, costPrice, sellingPrice, stockQuantity, minStockThreshold, unit]
+      properties:
+        sku:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        costPrice:
+          type: number
+        sellingPrice:
+          type: number
+        stockQuantity:
+          type: integer
+        minStockThreshold:
+          type: integer
+        unit:
+          type: string
+          minLength: 1
+
+    ProductUpdate:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        costPrice:
+          type: number
+        sellingPrice:
+          type: number
+        stockQuantity:
+          type: integer
+        minStockThreshold:
+          type: integer
+        unit:
+          type: string
+          minLength: 1
+
+    TransactionItem:
+      type: object
+      required: [id, transactionId, productId, productName, productSku, quantity, unitPrice, lineTotal]
+      properties:
+        id:
+          type: integer
+        transactionId:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        productSku:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        lineTotal:
+          type: number
+
+    Transaction:
+      type: object
+      required: [id, transactionRef, paymentMethod, subtotal, taxRate, taxAmount, discount, total, createdAt]
+      properties:
+        id:
+          type: integer
+        transactionRef:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [Cash, MobileMoney, Card]
+        subtotal:
+          type: number
+        taxRate:
+          type: number
+        taxAmount:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        createdAt:
+          type: string
+
+    TransactionDetail:
+      type: object
+      required: [id, transactionRef, paymentMethod, subtotal, taxRate, taxAmount, discount, total, createdAt, items]
+      properties:
+        id:
+          type: integer
+        transactionRef:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [Cash, MobileMoney, Card]
+        subtotal:
+          type: number
+        taxRate:
+          type: number
+        taxAmount:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        createdAt:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionItem"
+
+    TransactionItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+
+    TransactionInput:
+      type: object
+      required: [paymentMethod, items, taxRate, discount]
+      properties:
+        paymentMethod:
+          type: string
+          enum: [Cash, MobileMoney, Card]
+        taxRate:
+          type: number
+        discount:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransactionItemInput"
+
+    DashboardSummary:
+      type: object
+      required: [todaySales, monthSales, totalTransactions, todayTransactions, lowStockCount, outOfStockCount]
+      properties:
+        todaySales:
+          type: number
+        monthSales:
+          type: number
+        totalTransactions:
+          type: integer
+        todayTransactions:
+          type: integer
+        lowStockCount:
+          type: integer
+        outOfStockCount:
+          type: integer
+
+    SalesTrendPoint:
+      type: object
+      required: [date, sales, transactions]
+      properties:
+        date:
+          type: string
+        sales:
+          type: number
+        transactions:
+          type: integer
+
+    TopProduct:
+      type: object
+      required: [productId, productName, productSku, totalQuantity, totalRevenue]
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        productSku:
+          type: string
+        totalQuantity:
+          type: integer
+        totalRevenue:
+          type: number

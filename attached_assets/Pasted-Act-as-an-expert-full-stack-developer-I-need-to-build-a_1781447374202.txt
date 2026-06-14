@@ -1,0 +1,32 @@
+Act as an expert full-stack developer. I need to build a Point of Sale (POS) system for a hardware retail store using Python (Flask or FastAPI for the backend) and HTML5/Tailwind CSS with JavaScript for a clean, modern, and responsive frontend. 
+
+Please generate the complete project architecture and code suitable for Replit.
+
+### Core Features Required:
+
+1. **Dashboard & Analytics:**
+   - Visual summary cards: Total Sales (Today/Month), Total Transactions, Low Stock Alerts, and Top Selling Items.
+   - A simple line chart showing daily sales trends.
+
+2. **Inventory Management:**
+   - Ability to Add, Edit, View, and Delete products.
+   - Fields needed: Product ID/SKU, Product Name, Category (e.g., Electrical, Plumbing, Tools, Cement), Cost Price, Selling Price, Stock Quantity, Minimum Stock Threshold (for alerts), and Unit of Measure (e.g., Pcs, Meters, Kgs, Bags).
+   - Real-time stock status indicator (In Stock, Low Stock, Out of Stock).
+
+3. **POS / Checkout Interface:**
+   - Clean, fast-loading sales screen.
+   - Product search bar (search by Name or SKU) with an interactive data table or product grid to add items to a cart.
+   - Active Cart section that displays: Product Name, Unit Price, Quantity Selector, and Line Total.
+   - Calculation breakdown: Subtotal, VAT/Tax (configurable), Discounts, and Grand Total.
+   - Payment processing modal supporting multiple payment methods (Cash, Mobile Money/M-Pesa, Card).
+   - Successful checkout should instantly deduct stock quantities, save the transaction history, and show a clean printable receipt modal.
+
+4. **Sales History & Reports:**
+   - A table logging all past transactions with Transaction ID, Date/Time, Payment Method, Total Amount, and a "View Details" button to review items sold.
+
+### Technical & UI Requirements:
+- **UI Framework:** Tailwind CSS for a professional, minimalist, and easy-to-navigate dashboard (use dark sidebar navigation and a clean white/gray main content area).
+- **Database:** SQLite (local file database) for easy setup and persistence within Replit. Include a `seed.py` or script initialization to populate the database with a few dummy hardware items (e.g., "Deformed Bar 12mm", "Bamburi Cement OPC 50kg", "PVC Pipe 1.5 inch") so the app works instantly.
+- **State Management:** Use modern vanilla JavaScript (Fetch API) to handle cart updates and checkouts without requiring full page reloads.
+
+Please structure the code cleanly across standard files (e.g., `main.py` for backend, `templates/` for HTML, `static/` for JS/CSS if needed) and ensure it's ready to run on Replit instantly by providing the setup instructions.
