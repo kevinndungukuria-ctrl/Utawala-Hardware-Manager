@@ -6,3 +6,9 @@ id = "Q6GDFXbql9u-xkKQjGek8"
 uri = "file://utawala-hardware-pos.tar.gz"
 type = "unspecified"
 title = "Utawala Hardware POS — Cloudflare Pages dist"
+
+[[outputs]]
+id = "WwOWA9ORnXpKh7Vdau9YJ"
+uri = "file://utawala-hardware-pos.zip"
+type = "unspecified"
+title = "Utawala Hardware POS — Cloudflare Pages (.zip)"
